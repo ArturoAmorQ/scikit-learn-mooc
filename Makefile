@@ -58,8 +58,9 @@ $(JUPYTER_BOOK_DIR)-full-clean:
 
 # Build the JupyterLite site (xeus-python kernel) in jupyterlite/_output.
 # Requires the build environment from jupyterlite/build-environment.yml.
-# Notebooks and git-tracked datasets are staged side by side so that the
-# relative "../datasets/..." paths used in the notebooks keep working.
+# Notebooks, git-tracked datasets and the figures used by the notebooks are
+# staged side by side so that the relative "../datasets/..." and
+# "../figures/..." paths used in the notebooks keep working.
 # Always build from scratch: incremental builds keep stale kernel packages and
 # skip re-applying jupyterlite/jupyter-lite.json (default kernel).
 # The browser cannot download the scikit-learn datasets (the hosting servers do
@@ -70,6 +71,7 @@ $(JUPYTERLITE_DIR): $(JUPYTERLITE_DIR)-clean
 	mkdir -p $(JUPYTERLITE_DIR)/content/$(NOTEBOOKS_DIR)
 	cp $(NOTEBOOKS_DIR)/*.ipynb $(NOTEBOOKS_DIR)/matplotlibrc $(JUPYTERLITE_DIR)/content/$(NOTEBOOKS_DIR)/
 	git ls-files datasets | xargs cp --parents -t $(JUPYTERLITE_DIR)/content
+	grep -ohE '\.\./figures/[A-Za-z0-9_.-]+' $(NOTEBOOKS_DIR)/*.ipynb | sort -u | sed 's@^\.\./@@' | xargs cp --parents -t $(JUPYTERLITE_DIR)/content
 	python -c "from sklearn.datasets import fetch_california_housing as f; f(data_home='$(JUPYTERLITE_DIR)/scikit_learn_data')"
 	cd $(JUPYTERLITE_DIR) && jupyter lite build
 
